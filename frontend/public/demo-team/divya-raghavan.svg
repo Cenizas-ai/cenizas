@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000">
+  <defs>
+    <radialGradient id="skin" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#e0ad86"/><stop offset="1" stop-color="#c48a62"/></radialGradient>
+  </defs>
+  
+  <!-- hair behind -->
+  <path d="M112 210 C96 120 148 78 204 78 C266 78 308 124 292 220 C300 300 318 380 330 430 C280 450 120 450 70 430 C88 370 108 300 112 210Z" fill="#1a1210"/>
+  
+  <!-- neck -->
+  <path d="M170 290 L170 352 C180 366 220 366 230 352 L230 290Z" fill="#c48a62"/>
+  <path d="M170 300 C186 318 214 318 230 300 L230 326 C214 340 186 340 170 326Z" fill="#a06c48" opacity=".7"/>
+  <!-- torso -->
+  <defs><linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#0a4f4a"/></linearGradient></defs>
+  <path d="M14 500 C20 410 84 372 168 352 C182 370 218 370 232 352 C316 372 380 410 386 500Z" fill="url(#shirt)"/>
+  <path d="M96 400 C104 430 108 466 106 500 M304 400 C296 430 292 466 294 500" stroke="#0a4f4a" stroke-width="4" opacity=".6" fill="none"/>
+  
+  <path d="M164 352 C176 384 224 384 236 352 C226 360 174 360 164 352Z" fill="#a06c48" opacity=".55"/>
+  <path d="M164 352 C176 384 224 384 236 352" stroke="#e8b04a" stroke-width="2.5" fill="none"/>
+  <circle cx="200" cy="382" r="5" fill="#e8b04a"/>
+  <!-- hair falling in front of shoulders -->
+  <path d="M120 250 C112 320 104 380 92 440 C120 440 140 420 146 380 C150 330 144 290 140 262Z" fill="#1a1210"/>
+  <path d="M280 250 C288 320 296 380 308 440 C280 440 260 420 254 380 C250 330 256 290 260 262Z" fill="#1a1210"/>
+  
+  <!-- ears -->
+  <ellipse cx="124" cy="218" rx="14" ry="24" fill="#a06c48"/>
+  <ellipse cx="276" cy="218" rx="14" ry="24" fill="#a06c48"/>
+  <!-- head -->
+  <path d="M124 196 C124 128 160 100 200 100 C240 100 276 128 276 196 C276 262 244 306 200 312 C156 306 124 262 124 196Z" fill="url(#skin)"/>
+  <path d="M200 312 C232 306 262 280 272 236 C262 270 236 296 200 300 C164 296 138 270 128 236 C138 280 168 306 200 312Z" fill="#a06c48" opacity=".45"/>
+  <!-- brows -->
+  <path d="M150 182 C162 172 180 172 190 178" stroke="#1d1410" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M210 178 C220 172 238 172 250 182" stroke="#1d1410" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- eyes -->
+  <ellipse cx="170" cy="204" rx="9" ry="8" fill="#fff" opacity=".9"/>
+  <ellipse cx="230" cy="204" rx="9" ry="8" fill="#fff" opacity=".9"/>
+  <circle cx="171" cy="205" r="5.5" fill="#1b1210"/>
+  <circle cx="231" cy="205" r="5.5" fill="#1b1210"/>
+  <circle cx="173" cy="203" r="1.6" fill="#fff"/>
+  <circle cx="233" cy="203" r="1.6" fill="#fff"/>
+  <!-- nose -->
+  <path d="M200 214 C198 232 192 244 196 250 C200 253 206 252 209 249" stroke="#a06c48" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <!-- cheeks -->
+  <ellipse cx="156" cy="244" rx="14" ry="8" fill="#e0735a" opacity=".18"/>
+  <ellipse cx="244" cy="244" rx="14" ry="8" fill="#e0735a" opacity=".18"/>
+  <!-- smile -->
+  <path d="M178 268 C190 280 210 280 222 268" stroke="#a3443c" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M184 270 C194 276 206 276 216 270 C208 284 192 284 184 270Z" fill="#fff" opacity=".85"/>
+  <!-- earrings -->
+  <circle cx="124" cy="248" r="5" fill="#e8b04a"/><circle cx="276" cy="248" r="5" fill="#e8b04a"/>
+  <!-- bindi -->
+  <circle cx="200" cy="168" r="3.2" fill="#b3261e"/>
+  <!-- fringe -->
+  <path d="M120 210 C112 130 156 90 206 90 C256 90 292 128 282 214 C276 170 262 140 238 126 C210 150 168 160 132 166 C126 180 122 194 120 210Z" fill="#1a1210"/>
+  <path d="M238 126 C226 146 196 156 160 160" stroke="#3b2a22" stroke-width="4" fill="none" opacity=".7"/>
+</svg>
