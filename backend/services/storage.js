@@ -16,6 +16,15 @@ const EXT = {
   'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
 };
 const safeFolder = (f = 'general') => f.replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'general';
+// Serverless hosts (Vercel) have a read-only, temporary disk: uploads must go to Cloudinary there.
+function assertWritableDisk() {
+  if (env.serverless) {
+    const err = new Error('File uploads need Cloudinary on this host. Set STORAGE_DRIVER=cloudinary and the CLOUDINARY_* variables.');
+    err.status = 503; err.statusCode = 503; err.expose = true;
+    throw err;
+  }
+}
+
 export const kindOf = (mime) => (mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : 'document');
 
 /** Store a public media file. Returns { url, storageKey, driver, width?, height? } */
@@ -29,6 +38,7 @@ export async function storePublic(file, folder = 'general') {
     });
     return { url: result.secure_url, storageKey: `${result.resource_type}:${result.public_id}`, driver: 'cloudinary', width: result.width, height: result.height };
   }
+  assertWritableDisk();
   const name = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}.${EXT[file.mimetype] || 'bin'}`;
   const dir = path.join(UPLOAD_ROOT, 'public', folder);
   await fs.mkdir(dir, { recursive: true });
@@ -48,6 +58,7 @@ export async function storePrivate(file, folder = 'resumes') {
     });
     return { storageKey: result.public_id, driver: 'cloudinary' };
   }
+  assertWritableDisk();
   const name = `${Date.now()}-${crypto.randomBytes(12).toString('hex')}.${EXT[file.mimetype] || 'bin'}`;
   const dir = path.join(UPLOAD_ROOT, 'private', folder);
   await fs.mkdir(dir, { recursive: true });

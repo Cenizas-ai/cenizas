@@ -72,6 +72,26 @@ Frontend: set `VITE_API_URL` (see `frontend/.env.example`) only if the API is on
 
 ## Production deployment
 
+### Vercel (site and API together)
+
+The repository is ready for Vercel: `vercel.json` builds `frontend/` as the site and runs the Express API as one serverless function (`api/index.js`), so the site and `/api` share one domain and `VITE_API_URL` stays empty.
+
+1. In Vercel, **Add New → Project → Import** the GitHub repository. Keep the root directory as the repository root; build settings come from `vercel.json`.
+2. Add these **Environment Variables** (Production and Preview):
+   - `MONGODB_URI`: the Atlas connection string **including the database name**, e.g. `mongodb+srv://USER:PASSWORD@HOST/cenizas?retryWrites=true&w=majority`
+   - `JWT_SECRET`: at least 32 random characters
+   - `CLIENT_URL` and `API_URL`: the site address, e.g. `https://your-project.vercel.app` (update when a custom domain is added)
+   - Optional: `ANTHROPIC_API_KEY` (Zen AI answers), `NOTIFY_EMAIL`, SMTP and Cloudinary variables
+   - Do **not** set `NODE_ENV`: Vercel would then skip build tools. Production mode is detected automatically on Vercel.
+3. In MongoDB Atlas → **Network Access**, allow `0.0.0.0/0`: Vercel functions do not have fixed IP addresses.
+4. Deploy. Every push to `main` redeploys automatically.
+
+Limits on Vercel:
+- **File uploads need Cloudinary** (`STORAGE_DRIVER=cloudinary` plus `CLOUDINARY_*`): the serverless disk is read-only. Without it, admin media uploads and résumé uploads on the careers form return a clear error. Uploads are capped at 4 MB per file (Vercel's request limit).
+- "Active users right now" is counted per serverless instance, so it is approximate. Page views, sessions and everything else are stored in MongoDB and are exact.
+
+### Your own server
+
 1. **API:**
    - Run `npm ci && npm start` in `backend/` behind HTTPS, with a process manager such as PM2, systemd or Docker.
    - With `STORAGE_DRIVER=local`, `backend/uploads` must sit on persistent disk. Résumés are stored privately there and are served only to signed-in admins.

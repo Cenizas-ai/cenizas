@@ -26,7 +26,7 @@ export function errorHandler(err, req, res, _next) {
 
   if (status >= 500) {
     console.error('[error]', err);
-    if (env.isProd) message = 'Internal server error';
+    if (env.isProd && !err.expose) message = 'Internal server error';
   }
   res.status(status).json({ message, ...(details ? { details } : {}) });
 }

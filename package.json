@@ -1,0 +1,9 @@
+{
+  "name": "cenizas",
+  "private": true,
+  "type": "module",
+  "description": "CENIZAS website (frontend/) and API (backend/), deployed together on Vercel",
+  "engines": {
+    "node": ">=20"
+  }
+}
