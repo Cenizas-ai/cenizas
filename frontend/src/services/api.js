@@ -1,3 +1,5 @@
+import { trackRequest } from './boot';
+
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const TOKEN_KEY = 'cz-admin-token';
 
@@ -38,14 +40,20 @@ export async function api(path, { method = 'GET', body, params, signal, auth } =
   if (!needsAuth) { try { if (localStorage.getItem('cz-consent') === 'all' && localStorage.getItem('cz-vid')) headers['X-Visitor-Id'] = localStorage.getItem('cz-vid'); } catch { /* ignore */ } }
 
   let res;
+  let data;
+  trackRequest(1); // the boot loader waits for the first page's data
   try {
-    res = await fetch(url, { method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body), signal });
-  } catch (err) {
-    if (err.name === 'AbortError') throw err;
-    throw new ApiError('Unable to reach the server. Please check your connection and try again.', 0);
+    try {
+      res = await fetch(url, { method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body), signal });
+    } catch (err) {
+      if (err.name === 'AbortError') throw err;
+      throw new ApiError('Unable to reach the server. Please check your connection and try again.', 0);
+    }
+    const type = res.headers.get('content-type') || '';
+    data = type.includes('application/json') ? await res.json().catch(() => ({})) : res;
+  } finally {
+    trackRequest(-1);
   }
-  const type = res.headers.get('content-type') || '';
-  const data = type.includes('application/json') ? await res.json().catch(() => ({})) : res;
   if (!res.ok) {
     if (res.status === 401 && token && onUnauthorized) onUnauthorized();
     if (res.status === 429) throw new ApiError(data?.message || 'Too many requests. Please wait a moment and try again.', 429);

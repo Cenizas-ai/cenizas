@@ -6,6 +6,7 @@ import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import { SiteProvider } from './context/SiteContext';
 import './index.css';
+import { runBootLoader } from './services/boot';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -21,16 +22,5 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
 );
 
-// Dismiss the boot loader (index.html) once the app has rendered, after the logo animation has played.
-const boot = document.getElementById('cz-boot');
-if (boot) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const minVisible = reduce ? 300 : 2600; // ms since navigation start — lets the logo finish drawing
-  const wait = Math.max(0, minVisible - performance.now());
-  Promise.all([document.fonts?.ready, new Promise((r) => setTimeout(r, wait))]).then(() => {
-    requestAnimationFrame(() => {
-      boot.classList.add('cz-out');
-      setTimeout(() => boot.remove(), 1200);
-    });
-  });
-}
+// Keep the logo loader up until the first page has fully loaded, then reveal the site.
+runBootLoader();

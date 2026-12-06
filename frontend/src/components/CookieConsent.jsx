@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { onSiteReady } from '../services/boot';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Cookie, ShieldCheck, X } from 'lucide-react';
@@ -14,10 +15,11 @@ export default function CookieConsent() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => { if (!getConsent()) setOpen(true); }, 3200); // after the boot loader
+    let t;
+    const stop = onSiteReady(() => { t = setTimeout(() => { if (!getConsent()) setOpen(true); }, 900); }); // after the boot loader
     const reopen = () => { setDetails(true); setOpen(true); };
     window.addEventListener('cz:cookie-settings', reopen);
-    return () => { clearTimeout(t); window.removeEventListener('cz:cookie-settings', reopen); };
+    return () => { stop(); clearTimeout(t); window.removeEventListener('cz:cookie-settings', reopen); };
   }, []);
 
   const choose = async (choice) => {
