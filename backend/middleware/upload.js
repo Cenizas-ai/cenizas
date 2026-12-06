@@ -19,7 +19,7 @@ export const mediaUpload = multer({
 
 export const resumeUpload = multer({
   storage: memory,
-  limits: { fileSize: cap(5), files: 1 },
+  limits: { fileSize: cap(4), files: 1 },
   fileFilter: (_req, file, cb) =>
     RESUME_TYPES.test(file.mimetype) ? cb(null, true) : cb(ApiError.badRequest('Resume must be a PDF or Word document')),
 });

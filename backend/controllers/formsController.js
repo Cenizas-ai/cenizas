@@ -141,7 +141,7 @@ const APPLICATION_SCHEMA = {
 export const createApplication = asyncHandler(async (req, res) => {
   if (isBot(req.body)) return res.status(201).json({ ok: true });
   const data = validate(req.body, APPLICATION_SCHEMA);
-  if (!req.file) throw ApiError.badRequest('Please correct the highlighted fields', { resume: 'Please attach your resume (PDF or Word, max 5 MB)' });
+  if (!req.file) throw ApiError.badRequest('Please correct the highlighted fields', { resume: 'Please attach your resume (PDF or Word, max 4 MB)' });
   if (data.career) {
     const job = await Career.findById(data.career).catch(() => null);
     if (!job || !job.isOpen) delete data.career;

@@ -30,7 +30,7 @@ export function ApplicationForm({ jobs = [], defaultJob }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!RESUME_TYPES.includes(file.type)) { f.setErrors((x) => ({ ...x, resume: 'Resume must be a PDF or Word document' })); e.target.value = ''; return; }
-    if (file.size > 5 * 1024 * 1024) { f.setErrors((x) => ({ ...x, resume: 'Resume must be 5 MB or smaller' })); e.target.value = ''; return; }
+    if (file.size > 4 * 1024 * 1024) { f.setErrors((x) => ({ ...x, resume: 'Resume must be 4 MB or smaller' })); e.target.value = ''; return; }
     f.set('resume', file);
   };
 
@@ -61,7 +61,7 @@ export function ApplicationForm({ jobs = [], defaultJob }) {
       <Field label="Experience" placeholder="e.g. 2 years, Fresher" {...f.bind('experience')} />
       <Field label="LinkedIn URL" type="url" placeholder="https://linkedin.com/in/…" {...f.bind('linkedinUrl')} />
       <Field label="Portfolio URL" type="url" placeholder="https://…" className="sm:col-span-2" {...f.bind('portfolioUrl')} />
-      <Field label="Resume" required error={f.errors.resume} hint="PDF or Word, max 5 MB" className="sm:col-span-2">
+      <Field label="Resume" required error={f.errors.resume} hint="PDF or Word, max 4 MB" className="sm:col-span-2">
         <button type="button" onClick={() => fileRef.current?.click()} aria-invalid={f.errors.resume ? 'true' : undefined} className="field flex items-center gap-3 border-dashed py-5 text-left">
           <FileUp className="h-5 w-5 text-brand" />
           {f.values.resume ? <span className="truncate">{f.values.resume.name} <span className="text-muted">({fmtBytes(f.values.resume.size)})</span></span> : <span className="text-muted">Click to upload your resume</span>}
