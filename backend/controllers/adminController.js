@@ -127,19 +127,21 @@ export const updateApplication = asyncHandler(async (req, res) => {
   res.json(app);
 });
 
+// Sends the resume with its original file name and type. ?inline=1 lets the dashboard preview PDFs.
 export const downloadResume = asyncHandler(async (req, res) => {
   const app = await JobApplication.findById(req.params.id);
   if (!app?.resume?.storageKey) throw ApiError.notFound('Resume not found');
-  const file = await privateFile(app.resume).catch(() => null);
+  const file = await privateFile(app.resume).catch((err) => { console.warn('[resume]', err.message); return null; });
   if (!file) throw ApiError.notFound('Resume not found');
-  if (file.redirect) return res.json({ url: file.redirect });
-  if (file.grid) {
-    res.attachment(app.resume.originalName || 'resume');
-    res.type(app.resume.mimeType || file.grid.contentType);
-    res.setHeader('Cache-Control', 'private, no-store');
-    return file.grid.stream().on('error', () => res.destroy()).pipe(res);
-  }
-  res.download(file.path, app.resume.originalName || 'resume');
+  const name = app.resume.originalName || 'resume';
+  res.type(app.resume.mimeType || file.grid?.contentType || 'application/octet-stream');
+  res.attachment(name);
+  if (req.query.inline) res.setHeader('Content-Disposition', res.getHeader('Content-Disposition').replace(/^attachment/, 'inline'));
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (file.buffer) return res.send(file.buffer);
+  if (file.grid) return file.grid.stream().on('error', () => res.destroy()).pipe(res);
+  res.sendFile(file.path);
 });
 
 // ---------------- Media library ----------------

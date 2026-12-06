@@ -9,8 +9,11 @@ import { env } from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const UPLOAD_ROOT = path.resolve(__dirname, '../uploads');
-const useCloudinary = env.storage.driver === 'cloudinary' && env.storage.cloudinary.cloud_name;
-if (useCloudinary) cloudinary.config({ ...env.storage.cloudinary, secure: true });
+const { cloud_name, api_key, api_secret } = env.storage.cloudinary;
+const hasCloudinary = !!(cloud_name && api_key && api_secret);
+// Configure whenever keys exist, so files already in Cloudinary stay readable even if the driver changes.
+if (hasCloudinary) cloudinary.config({ ...env.storage.cloudinary, secure: true });
+const useCloudinary = env.storage.driver === 'cloudinary' && hasCloudinary;
 // Serverless hosts (Vercel) have a read-only, temporary disk, so without Cloudinary files go into
 // MongoDB (GridFS). STORAGE_DRIVER=mongo forces this anywhere.
 const useMongo = !useCloudinary && (env.storage.driver === 'mongo' || env.serverless);
@@ -82,7 +85,11 @@ export async function storePrivate(file, folder = 'resumes') {
   if (useCloudinary) {
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
-        .upload_stream({ folder: `cenizas-private/${folder}`, resource_type: 'raw', type: 'private' }, (err, res) => (err ? reject(err) : resolve(res)))
+        // Raw files keep their extension in the public ID, so Cloudinary knows the format (resume.pdf, not "N/A").
+        .upload_stream({
+          folder: `cenizas-private/${folder}`, resource_type: 'raw', type: 'private',
+          public_id: `${Date.now()}-${crypto.randomBytes(12).toString('hex')}.${EXT[file.mimetype] || 'bin'}`,
+        }, (err, res) => (err ? reject(err) : resolve(res)))
         .end(file.buffer);
     });
     return { storageKey: result.public_id, driver: 'cloudinary' };
@@ -103,7 +110,11 @@ export async function privateFile({ storageKey, driver }) {
     return { grid: f };
   }
   if (driver === 'cloudinary') {
-    return { redirect: cloudinary.utils.private_download_url(storageKey, '', { resource_type: 'raw', type: 'private', expires_at: Math.floor(Date.now() / 1000) + 300 }) };
+    // Fetched server-side and streamed to the admin, so the file arrives with its real name and type.
+    const url = cloudinary.utils.private_download_url(storageKey, '', { resource_type: 'raw', type: 'private', expires_at: Math.floor(Date.now() / 1000) + 300 });
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Cloudinary download failed (${res.status})`);
+    return { buffer: Buffer.from(await res.arrayBuffer()) };
   }
   const full = path.resolve(UPLOAD_ROOT, 'private', storageKey);
   if (!full.startsWith(path.join(UPLOAD_ROOT, 'private'))) throw new Error('Invalid storage key');

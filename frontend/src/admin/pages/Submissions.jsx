@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Mail, Phone, Trash2 } from 'lucide-react';
+import { Download, ExternalLink, FileText, Loader2, Mail, Phone, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui';
 import { api } from '../../services/api';
 import { fmtDate, fmtDateTime, fmtTime12, telHref } from '../../utils/format';
@@ -50,16 +50,56 @@ function Detail({ label, children }) {
   return <div><dt className="text-xs uppercase tracking-wider text-muted">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words">{children}</dd></div>;
 }
 
-async function downloadResume(app, toast) {
-  try {
-    const res = await api(`/admin/applications/${app._id}/resume`);
-    if (res.url) { window.open(res.url, '_blank', 'noopener'); return; }
-    const blob = await res.blob();
-    const href = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href, download: app.resume?.originalName || 'resume' });
+/** Loads the private resume (admin-only route) and shows PDFs in full, with a download button. */
+function ResumeViewer({ app }) {
+  const toast = useToast();
+  const [file, setFile] = useState(null); // { url, isPdf }
+  const [error, setError] = useState('');
+  const name = app.resume?.originalName || 'resume';
+  const mime = app.resume?.mimeType || '';
+  const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
+
+  useEffect(() => {
+    let url;
+    let alive = true;
+    const ctrl = new AbortController();
+    setFile(null); setError('');
+    (async () => {
+      try {
+        const res = await api(`/admin/applications/${app._id}/resume`, { params: { inline: 1 }, signal: ctrl.signal });
+        const blob = await res.blob();
+        url = URL.createObjectURL(new Blob([blob], { type: isPdf ? 'application/pdf' : mime || blob.type }));
+        if (alive) setFile({ url });
+      } catch (e) { if (alive && e.name !== 'AbortError') setError(e.message || 'Could not load the resume'); }
+    })();
+    return () => { alive = false; ctrl.abort(); if (url) URL.revokeObjectURL(url); };
+  }, [app._id, isPdf, mime]);
+
+  const download = () => {
+    if (!file) return toast('The resume is still loading', 'error');
+    const a = Object.assign(document.createElement('a'), { href: file.url, download: name });
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(href), 2000);
-  } catch (e) { toast(e.message, 'error'); }
+  };
+
+  return (
+    <div className="mt-8 border-t border-line pt-6">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <FileText className="h-5 w-5 text-brand" aria-hidden="true" />
+        <p className="min-w-0 flex-1 truncate text-sm font-medium">{name}{app.resume?.size ? <span className="ml-2 text-xs text-muted">{(app.resume.size / 1024 / 1024).toFixed(2)} MB</span> : null}</p>
+        {file && isPdf && <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-brand2 hover:underline"><ExternalLink className="h-4 w-4" /> Open in new tab</a>}
+        <Button size="sm" variant="secondary" onClick={download} disabled={!file}><Download className="h-4 w-4" /> Download</Button>
+      </div>
+      {error ? (
+        <p className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</p>
+      ) : !file ? (
+        <div className="grid h-[70vh] place-items-center rounded-2xl border border-line bg-bg text-sm text-muted"><span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading resume…</span></div>
+      ) : isPdf ? (
+        <iframe title={`Resume of ${app.fullName}`} src={`${file.url}#view=FitH`} className="h-[75vh] w-full rounded-2xl border border-line bg-white" />
+      ) : (
+        <p className="rounded-2xl border border-line bg-bg p-5 text-sm text-muted">Word documents can't be previewed in the browser. Use <strong className="text-ink">Download</strong> to open it in Word or Google Docs.</p>
+      )}
+    </div>
+  );
 }
 
 function Editor({ kind, item, onSaved, onClose }) {
@@ -85,7 +125,7 @@ function Editor({ kind, item, onSaved, onClose }) {
   };
 
   return (
-    <Modal open onClose={onClose} title={item.fullName} size="lg" footer={<><Button variant="secondary" size="sm" onClick={onClose}>Close</Button><Button size="sm" loading={busy} onClick={() => save()}>Save changes</Button></>}>
+    <Modal open onClose={onClose} title={item.fullName} size={kind === 'applications' && item.resume?.storageKey ? 'xl' : 'lg'} footer={<><Button variant="secondary" size="sm" onClick={onClose}>Close</Button><Button size="sm" loading={busy} onClick={() => save()}>Save changes</Button></>}>
       <div className="grid gap-8 md:grid-cols-5">
         <dl className="space-y-4 text-sm md:col-span-3">
           <div className="flex flex-wrap gap-2">
@@ -107,7 +147,6 @@ function Editor({ kind, item, onSaved, onClose }) {
             <Detail label="LinkedIn">{item.linkedinUrl && <a href={item.linkedinUrl} target="_blank" rel="noreferrer" className="text-brand2 underline">{item.linkedinUrl}</a>}</Detail>
             <Detail label="Portfolio">{item.portfolioUrl && <a href={item.portfolioUrl} target="_blank" rel="noreferrer" className="text-brand2 underline">{item.portfolioUrl}</a>}</Detail>
             <Detail label="Message">{item.message}</Detail><Detail label="Applied">{fmtDateTime(item.createdAt)}</Detail>
-            {item.resume?.storageKey && <Button size="sm" variant="secondary" onClick={() => downloadResume(item, toast)}><Download className="h-4 w-4" /> Download resume ({item.resume.originalName})</Button>}
           </>}
         </dl>
         <div className="space-y-4 md:col-span-2">
@@ -126,6 +165,7 @@ function Editor({ kind, item, onSaved, onClose }) {
           )}
         </div>
       </div>
+      {kind === 'applications' && item.resume?.storageKey && <ResumeViewer app={item} />}
     </Modal>
   );
 }
