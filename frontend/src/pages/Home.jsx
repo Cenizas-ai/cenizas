@@ -66,11 +66,11 @@ function HeroVisual({ sx, sy }) {
 
       <motion.div style={l1} className="absolute inset-x-[2%] bottom-0 top-[2%]">
         <motion.div {...pop(0.5)} className="h-full w-full">
-          <ZenFigure scale={3.1} spread={1} bottom="22%" />
+          <ZenFigure spread={1} zoom={1.05} />
         </motion.div>
       </motion.div>
 
-      <motion.div style={l2} className="absolute -left-4 top-[10%] sm:-left-12">
+      <motion.div style={l2} className="absolute -left-4 bottom-[5%] sm:-left-12">
         <motion.div {...pop(1.1)}><ZenChatCard /></motion.div>
       </motion.div>
       <motion.div style={l3} className="absolute -right-2 top-[4%] hidden sm:block">
@@ -424,7 +424,7 @@ function WhyChoose() {
               <Parallax offset={25} className="absolute inset-x-[8%] inset-y-0">
                 <div className="slab h-full w-full rounded-[1.5rem] bg-gradient-to-b from-brand to-brand-deep opacity-95" />
               </Parallax>
-              <ZenFigure scale={3.3} spread={0.04} bottom="14%" />
+              <ZenFigure spread={0.04} zoom={1} />
               <div className="absolute -bottom-6 left-1/2 -translate-x-1/2"><RotatingBadge text="MEET ZEN • YOUR AI ASSISTANT • "><Icon name="Bot" className="h-5 w-5" /></RotatingBadge></div>
             </div>
             <div className="order-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">{items.slice(half).map((w, i) => <Feature key={w.title} item={w} index={half + i} />)}</div>
@@ -526,7 +526,7 @@ function MeetZenTeaser() {
             </Reveal>
           </div>
           <Reveal delay={0.15} className="relative mx-auto w-full max-w-md">
-            <div className="relative aspect-[4/5] w-full"><ZenFigure scale={3.2} spread={0.6} bottom="16%" /></div>
+            <div className="relative aspect-[4/5] w-full"><ZenFigure spread={0.6} zoom={1} /></div>
             <ZenChatCard className="absolute -left-4 bottom-10 sm:-left-12" text="Ask me about our services, products or booking a demo." />
           </Reveal>
         </div>

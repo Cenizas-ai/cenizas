@@ -22,6 +22,7 @@ export default defineConfig({
     proxy: { '/api': API, '/uploads': API, '/sitemap.xml': API },
   },
   build: {
+    chunkSizeWarningLimit: 700, // three.js (3D Zen) is its own lazily loaded chunk
     rollupOptions: {
       output: {
         manualChunks: (id) => {

@@ -40,7 +40,7 @@ export default function ZenWidget() {
             <header className="relative flex items-center gap-3 overflow-hidden border-b border-line px-4 py-3">
               <div className="absolute -left-10 -top-16 h-32 w-32 rounded-full bg-brand/30 blur-3xl" />
               <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full border border-brand/40 bg-bg2">
-                <ZenCharacter variant="head" className="h-11 w-11" title="Zen" />
+                <ZenCharacter className="h-11 w-11" title="Zen" />
               </span>
               <div className="relative flex-1">
                 <p className="font-display text-base font-semibold">Zen</p>
@@ -64,7 +64,7 @@ export default function ZenWidget() {
       >
         <span className="absolute inset-0 rounded-full bg-brand/40 animate-pulse-ring" aria-hidden="true" />
         <span className="relative grid h-16 w-16 place-items-center overflow-hidden rounded-full border border-brand/50 bg-card shadow-[0_10px_40px_-8px_rgba(255,106,0,0.7)] transition-transform duration-300 group-hover:scale-105">
-          {open ? <X className="h-6 w-6 text-ink" /> : <ZenCharacter variant="head" className="h-16 w-16 translate-y-0.5" title="Zen" />}
+          {open ? <X className="h-6 w-6 text-ink" /> : <ZenCharacter className="h-16 w-16 translate-y-0.5" title="Zen" />}
         </span>
         {!open && (
           <span className="pointer-events-none absolute bottom-full right-0 mb-3 hidden whitespace-nowrap rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink opacity-0 shadow-soft transition group-hover:opacity-100 sm:block">

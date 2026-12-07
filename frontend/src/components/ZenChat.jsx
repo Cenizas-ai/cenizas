@@ -17,7 +17,7 @@ function Message({ m, onNavigate }) {
   };
   return (
     <div className={cx('flex gap-2.5', mine && 'justify-end')}>
-      {!mine && <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-card2"><ZenCharacter variant="head" animated={false} className="h-8 w-8" title="Zen" /></span>}
+      {!mine && <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-card2"><ZenCharacter className="h-8 w-8" title="Zen" /></span>}
       <div
         className={cx(
           'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
@@ -99,7 +99,7 @@ export default function ZenChat({ className, onNavigate: onNav, autoFocus = fals
         {messages.map((m, i) => <Message key={`${m.at}-${i}`} m={m} onNavigate={go} />)}
         {pending && (
           <div className="flex items-center gap-2.5" role="status">
-            <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-line bg-card2"><ZenCharacter variant="head" animated={false} className="h-8 w-8" title="Zen" /></span>
+            <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-line bg-card2"><ZenCharacter className="h-8 w-8" title="Zen" /></span>
             <span className="flex gap-1 rounded-2xl border border-line bg-card2 px-4 py-3" aria-label="Zen is typing">
               {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand" style={{ animationDelay: `${i * 0.15}s` }} />)}
             </span>

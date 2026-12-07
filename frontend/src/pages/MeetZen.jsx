@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Compass, MessageCircle, PhoneCall, ShieldCheck } from 'lucide-react';
-import ZenCharacter from '../components/ZenCharacter';
+import Zen3D from '../components/Zen3D';
 import ZenChat from '../components/ZenChat';
 import Particles from '../components/Particles';
 import { Button, Reveal, Section, SectionHeading } from '../components/ui';
@@ -23,20 +23,14 @@ export default function MeetZen() {
         <div className="absolute inset-0 -z-10 bg-grid opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <Particles />
         <div className="container-x">
-          {/* Realistic Zen, wings spread, rising out of a warm glow */}
+          {/* Zen, wings spread, rising out of a warm glow */}
           <div className="relative mx-auto max-w-6xl">
             <div className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[140%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,138,54,.45),rgba(255,106,0,.12)_55%,transparent)] blur-2xl" />
             <div className="pointer-events-none absolute left-1/2 top-[30%] -z-10 aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand/25 motion-safe:animate-[spin_40s_linear_infinite] [border-style:dashed]" />
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 40, scale: 0.94, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-              className="-mx-[32%] sm:-mx-[8%] lg:mx-0"
-            >
-              <motion.div animate={reduce ? undefined : { y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
-                <ZenCharacter variant="wings" className="w-full drop-shadow-[0_30px_60px_rgba(255,106,0,0.35)] [filter:saturate(1.08)_contrast(1.04)]" />
-              </motion.div>
-            </motion.div>
+            {/* Zen in 3D: drag to turn him */}
+            <div className="-mx-[30%] h-[52vh] max-h-[640px] min-h-[300px] sm:-mx-[6%] lg:mx-0">
+              <Zen3D focus="full" />
+            </div>
           </div>
           <motion.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }} className="relative mx-auto -mt-4 max-w-3xl text-center sm:-mt-10">
             <p className="eyebrow mb-4 justify-center">Meet Zen</p>

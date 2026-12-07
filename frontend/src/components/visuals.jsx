@@ -125,7 +125,7 @@ export function PhoneMock({ className, accent = '#FF6A00' }) {
 export function ZenChatCard({ className, text = 'Hi, I’m Zen! How can I help your business today?' }) {
   return (
     <div className={cx('glass flex items-start gap-3 rounded-2xl p-3.5 pr-5 shadow-soft', className)} aria-hidden="true">
-      <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-brand/40 bg-card2"><ZenCharacter variant="head" animated={false} className="h-full w-full" title="" /></span>
+      <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-brand/40 bg-card2"><ZenCharacter className="h-full w-full" title="" /></span>
       <div>
         <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">Zen <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /><span className="font-normal text-muted">online</span></p>
         <p className="mt-0.5 max-w-[15rem] text-[13px] leading-snug text-muted">{text}</p>
