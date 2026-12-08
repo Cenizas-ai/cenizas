@@ -57,6 +57,7 @@ export default function App() {
         <Route path="support" element={<Support />} />
         <Route path="privacy-policy" element={<Legal kind="privacy" />} />
         <Route path="privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="company/*" element={<Navigate to="/" replace />} />
         <Route path="terms" element={<Legal kind="terms" />} />
         <Route path="*" element={<NotFound />} />
       </Route>
