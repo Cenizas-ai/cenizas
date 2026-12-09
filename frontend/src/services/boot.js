@@ -1,7 +1,7 @@
 /**
  * Boot loader: keeps the logo screen up until the first page is really ready, then reveals the site.
- * "Ready" = logo animation played + fonts + page assets (window load) + page code and API data settled
- * + images visible in the first screen loaded. A safety cap reveals the site anyway on very slow networks.
+ * "Ready" = logo animation played + fonts + page code and API data settled + images visible in the
+ * first screen loaded (below-the-fold assets and the 3D Zen load after the reveal). A safety cap reveals the site anyway on very slow networks.
  */
 let pending = 0;
 /** Called by the API client around every request, so the loader can wait for the page's data. */
@@ -29,14 +29,18 @@ export function runBootLoader() {
   const CAP = 2200; // ms: never keep visitors waiting longer than this
   const start = performance.now();
 
-  // Drive the bar from real progress instead of a fixed animation
+  // The bar fills with a CSS animation, which runs on the GPU and so keeps moving even while the page's
+  // first render keeps the main thread busy; it completes when the site is revealed.
   const bar = boot.querySelector('.cz-bar i');
-  if (bar) { bar.style.animation = 'none'; bar.style.transition = 'transform .45s cubic-bezier(.22,1,.36,1)'; bar.style.transform = 'scaleX(0.04)'; }
-  let shown = 0.04;
-  const setBar = (p) => { if (bar && p > shown) { shown = p; bar.style.transform = `scaleX(${p.toFixed(3)})`; } };
+  const finishBar = () => {
+    if (!bar) return;
+    bar.style.transform = getComputedStyle(bar).transform; // freeze where the animation is
+    bar.style.animation = 'none';
+    bar.style.transition = 'transform .15s ease-out';
+    requestAnimationFrame(() => { bar.style.transform = 'scaleX(1)'; });
+  };
 
   let fonts = !document.fonts; document.fonts?.ready.then(() => { fonts = true; });
-  let loaded = document.readyState === 'complete'; if (!loaded) window.addEventListener('load', () => { loaded = true; }, { once: true });
   let quietSince = 0;
 
   const imagesProgress = () => {
@@ -54,8 +58,6 @@ export function runBootLoader() {
     quietSince = settled ? quietSince || now : 0;
     const data = settled && now - quietSince > 120;
     const imgs = data ? imagesProgress() : 0;
-    const steps = [t, fonts ? 1 : 0, loaded ? 1 : 0, data ? 1 : 0.15, imgs];
-    setBar(Math.min(0.97, steps.reduce((a, b) => a + b, 0) / steps.length));
 
     const done = t >= 1 && fonts && data && imgs >= 1; // don't wait for below-the-fold assets (window load)
     if (done || now - start > CAP) return reveal();
@@ -63,7 +65,7 @@ export function runBootLoader() {
   };
 
   const reveal = () => {
-    setBar(1);
+    finishBar();
     setTimeout(() => requestAnimationFrame(() => {
       boot.classList.add('cz-out');
       ready = true;

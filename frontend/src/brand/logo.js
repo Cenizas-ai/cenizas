@@ -119,7 +119,7 @@ export const BOOT_CSS = `
 #cz-boot .cz-stack{position:relative;display:flex;flex-direction:column;align-items:center;gap:44px}
 #cz-boot .cz-box{width:min(80vw,540px);aspect-ratio:504/88}
 #cz-boot .cz-bar{position:relative;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
-#cz-boot .cz-bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ff6a00,#ffc46b);animation:czBar 0.92s cubic-bezier(.65,0,.35,1) forwards}
+#cz-boot .cz-bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ff6a00,#ffc46b);animation:czBar 1.6s cubic-bezier(.2,.75,.3,1) forwards;will-change:transform}
 #cz-boot [pathLength]{stroke-dasharray:1;stroke-dashoffset:1}
 #cz-boot .cz-arc{animation:czDraw 0.4s cubic-bezier(.65,0,.35,1) 0.04s forwards}
 #cz-boot .cz-ko{opacity:0;animation:czFade 0.004s linear 0.22s forwards}
@@ -141,7 +141,7 @@ export const BOOT_CSS = `
 @keyframes czBlink{50%{transform:scaleY(.1)}}
 @keyframes czUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes czRule{to{transform:scaleX(1)}}
-@keyframes czBar{to{transform:scaleX(1)}}
+@keyframes czBar{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}
 @keyframes czGlow{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){#cz-boot *,#cz-boot::before{animation-duration:.01ms!important;animation-delay:0s!important}#cz-boot{transition:opacity .3s}}
 `;

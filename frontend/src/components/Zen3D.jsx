@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useSite } from '../context/SiteContext';
+import { onSiteReady } from '../services/boot';
 import { cx } from '../utils/format';
+
+// Setting up a 3D view blocks the page for a moment (WebGL + shaders), so views are mounted only after the
+// boot loader has gone (it would freeze its animation), one at a time, when the browser is idle.
+let queue = Promise.resolve();
+const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 60)));
+const siteReady = new Promise((r) => { onSiteReady(r); });
+function inTurn(job) {
+  const run = queue.then(() => siteReady).then(idle).then(job);
+  queue = run.catch(() => {});
+  return run;
+}
 
 // Still images rendered from the same 3D model, for devices without WebGL.
 const POSTERS = { full: '/zen/zen-3d-full.webp', body: '/zen/zen-3d-body.webp', head: '/zen/zen-head.webp' };
@@ -34,8 +46,9 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
     let view; let io; let cancelled = false;
     // The boot loader does not wait for Zen: the page shows at once and he fades in when drawn.
     setStatus('loading');
-    (async () => {
+    inTurn(async () => {
       try {
+        if (cancelled) return;
         const engine = await import('./zen3d/engine.js');
         if (cancelled) return;
         if (!engine.webglAvailable()) { setStatus('fallback'); return; }
@@ -49,7 +62,7 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
         console.warn('[zen3d]', err?.message || err);
         if (!cancelled) setStatus('fallback');
       }
-    })();
+    });
     return () => { cancelled = true; io?.disconnect(); view?.dispose(); };
   }, [near, focus, zoom, lift, interactive, reduce, settings?.zenImageUrl]);
 
