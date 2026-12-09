@@ -8,6 +8,7 @@ import { formLimiter, zenLimiter, zenDailyLimiter } from '../middleware/rateLimi
 import { resumeUpload } from '../middleware/upload.js';
 
 const r = Router();
+const cachePublic = (_req, res, next) => { res.set('Cache-Control', pub.PUBLIC_CACHE); next(); };
 
 r.get('/site', pub.siteConfig);
 r.get('/company', pub.companyProfile);
@@ -15,8 +16,8 @@ r.get('/company', pub.companyProfile);
 // Published content (knowledge base stays private: it is only used server-side by Zen)
 for (const [name, crud] of Object.entries(contentResources)) {
   if (name === 'knowledge') continue;
-  r.get(`/${name}`, crud.publicList);
-  r.get(`/${name}/:id`, crud.publicGet);
+  r.get(`/${name}`, cachePublic, crud.publicList);
+  r.get(`/${name}/:id`, cachePublic, crud.publicGet);
 }
 
 // Forms

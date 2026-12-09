@@ -25,8 +25,8 @@ export function runBootLoader() {
   const boot = document.getElementById('cz-boot');
   if (!boot) { ready = true; return; }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MIN = reduce ? 300 : 2600; // ms: let the logo finish drawing
-  const CAP = 12000; // ms: never keep visitors waiting longer than this
+  const MIN = reduce ? 200 : 1000; // ms: let the logo finish drawing
+  const CAP = 2200; // ms: never keep visitors waiting longer than this
   const start = performance.now();
 
   // Drive the bar from real progress instead of a fixed animation
@@ -52,12 +52,12 @@ export function runBootLoader() {
     // page code (lazy route) is still loading while the route's spinner is showing
     const settled = pending === 0 && !document.querySelector('#root [aria-label="Loading"]') && !!document.querySelector('#root > *');
     quietSince = settled ? quietSince || now : 0;
-    const data = settled && now - quietSince > 250;
+    const data = settled && now - quietSince > 120;
     const imgs = data ? imagesProgress() : 0;
     const steps = [t, fonts ? 1 : 0, loaded ? 1 : 0, data ? 1 : 0.15, imgs];
     setBar(Math.min(0.97, steps.reduce((a, b) => a + b, 0) / steps.length));
 
-    const done = t >= 1 && fonts && loaded && data && imgs >= 1;
+    const done = t >= 1 && fonts && data && imgs >= 1; // don't wait for below-the-fold assets (window load)
     if (done || now - start > CAP) return reveal();
     setTimeout(tick, 100);
   };
@@ -69,8 +69,8 @@ export function runBootLoader() {
       ready = true;
       listeners.forEach((fn) => fn()); listeners.clear();
       window.dispatchEvent(new Event('cz:ready'));
-      setTimeout(() => boot.remove(), 1200);
-    }), 350); // let the bar visibly reach 100%
+      setTimeout(() => boot.remove(), 800);
+    }), 150); // let the bar visibly reach 100%
   };
 
   tick();

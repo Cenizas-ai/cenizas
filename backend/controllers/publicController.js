@@ -9,12 +9,16 @@ import Event from '../models/Event.js';
 import Career from '../models/Career.js';
 import { env } from '../config/env.js';
 
+// Browsers keep public content for 1 min; Vercel's CDN serves it instantly and refreshes it in the background,
+// so visitors never wait for a cold server. Admin edits show up within about a minute.
+export const PUBLIC_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=86400';
+
 /** Public site configuration (never includes private/admin-only data). */
 export const siteConfig = asyncHandler(async (_req, res) => {
   const s = await getSettings();
   const o = s.toObject();
   delete o.maintenanceMode;
-  res.set('Cache-Control', 'public, max-age=60');
+  res.set('Cache-Control', PUBLIC_CACHE);
   res.json(o);
 });
 
@@ -25,7 +29,7 @@ export const companyProfile = asyncHandler(async (_req, res) => {
   ]);
   const o = p.toObject();
   if (!o.brandStory?.published) o.brandStory = { published: false };
-  res.set('Cache-Control', 'public, max-age=60');
+  res.set('Cache-Control', PUBLIC_CACHE);
   res.json({ ...o, founders });
 });
 

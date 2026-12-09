@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useSite } from '../context/SiteContext';
-import { trackRequest } from '../services/boot';
 import { cx } from '../utils/format';
 
 // Still images rendered from the same 3D model, for devices without WebGL.
@@ -32,9 +31,8 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
 
   useEffect(() => {
     if (!near || settings?.zenImageUrl) return undefined;
-    let view; let io; let cancelled = false; let tracked = true;
-    trackRequest(1); // the boot loader waits for Zen on the first screen
-    const done = () => { if (tracked) { tracked = false; trackRequest(-1); } };
+    let view; let io; let cancelled = false;
+    // The boot loader does not wait for Zen: the page shows at once and he fades in when drawn.
     setStatus('loading');
     (async () => {
       try {
@@ -50,9 +48,9 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
       } catch (err) {
         console.warn('[zen3d]', err?.message || err);
         if (!cancelled) setStatus('fallback');
-      } finally { done(); }
+      }
     })();
-    return () => { cancelled = true; done(); io?.disconnect(); view?.dispose(); };
+    return () => { cancelled = true; io?.disconnect(); view?.dispose(); };
   }, [near, focus, zoom, lift, interactive, reduce, settings?.zenImageUrl]);
 
   if (settings?.zenImageUrl) {
