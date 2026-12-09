@@ -6,7 +6,7 @@ import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import { SiteProvider } from './context/SiteContext';
 import './index.css';
-import { runBootLoader } from './services/boot';
+import { markSiteReadyAfterFirstPaint } from './services/boot';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -22,5 +22,4 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>
 );
 
-// Keep the logo loader up until the first page has fully loaded, then reveal the site.
-runBootLoader();
+markSiteReadyAfterFirstPaint();

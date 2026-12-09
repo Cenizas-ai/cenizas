@@ -16,7 +16,7 @@ export default function CookieConsent() {
 
   useEffect(() => {
     let t;
-    const stop = onSiteReady(() => { t = setTimeout(() => { if (!getConsent()) setOpen(true); }, 900); }); // after the boot loader
+    const stop = onSiteReady(() => { t = setTimeout(() => { if (!getConsent()) setOpen(true); }, 900); }); // shortly after the page is on screen
     const reopen = () => { setDetails(true); setOpen(true); };
     window.addEventListener('cz:cookie-settings', reopen);
     return () => { stop(); clearTimeout(t); window.removeEventListener('cz:cookie-settings', reopen); };

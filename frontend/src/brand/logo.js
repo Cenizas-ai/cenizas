@@ -1,8 +1,8 @@
 /**
  * CENIZAS logo — vector redraw of the client-supplied artwork (robot-in-C emblem + CENIZAS wordmark).
- * Plain JS (no JSX / imports) so it can be used by React components AND injected into index.html
- * by the Vite plugin for the boot loader. Colours come from CSS custom properties (see index.css /
- * BOOT_CSS) so the same markup adapts to dark and light surfaces.
+ * Plain JS (no JSX / imports) so it can be used by React components and by the Vite plugin, which inlines
+ * LOGO_CSS into index.html. Colours come from CSS custom properties (see index.css) so the same markup
+ * adapts to dark and light surfaces.
  *
  * Stroked paths carry pathLength="1" so they can be "drawn" with stroke-dashoffset animations.
  */
@@ -107,52 +107,6 @@ export const LOGO_CSS = `
 .cz-svg text{fill:var(--cz-tag)}
 .cz-svg .cz-eyes{transform-box:fill-box;transform-origin:center}
 `;
-
-/** Boot loader (shown from index.html before React loads). Animates the full logo. */
-export const BOOT_CSS = `
-#cz-boot{--cz-bg:#080807;--cz-a1:#ff8a3d;--cz-a2:#f04e25;--cz-r:#f77a35;--cz-w1:#fdcaa3;--cz-w2:#ff9a5a;--cz-w3:#ff5a0a;--cz-tag:#f5f3ef;
-  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#080807;overflow:hidden;
-  transition:clip-path .6s cubic-bezier(.76,0,.24,1),opacity .35s ease .3s;clip-path:inset(0 0 0 0)}
-#cz-boot.cz-out{clip-path:inset(0 0 100% 0);opacity:0;pointer-events:none}
-#cz-boot::before{content:'';position:absolute;width:70vmax;height:70vmax;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,106,0,.22),transparent 60%);animation:czGlow 2.6s ease-in-out infinite}
-#cz-boot .cz-stack{position:relative;display:flex;flex-direction:column;align-items:center;gap:44px}
-#cz-boot .cz-box{width:min(80vw,540px);aspect-ratio:504/88}
-#cz-boot .cz-bar{position:relative;width:150px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
-#cz-boot .cz-bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ff6a00,#ffc46b);animation:czBar 1.6s cubic-bezier(.2,.75,.3,1) forwards;will-change:transform}
-#cz-boot [pathLength]{stroke-dasharray:1;stroke-dashoffset:1}
-#cz-boot .cz-arc{animation:czDraw 0.4s cubic-bezier(.65,0,.35,1) 0.04s forwards}
-#cz-boot .cz-ko{opacity:0;animation:czFade 0.004s linear 0.22s forwards}
-#cz-boot .cz-head{animation:czDraw 0.28s cubic-bezier(.65,0,.35,1) 0.22s forwards}
-#cz-boot .cz-ear{opacity:0;transform-box:fill-box;transform-origin:center;animation:czPop 0.18s cubic-bezier(.34,1.56,.64,1) 0.4s forwards}
-#cz-boot .cz-ant{animation:czDraw 0.18s ease-out 0.38s forwards}
-#cz-boot .cz-dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:czPop 0.16s cubic-bezier(.34,1.56,.64,1) 0.52s forwards}
-#cz-boot .cz-eyes{opacity:0;animation:czPop 0.14s cubic-bezier(.34,1.56,.64,1) 0.46s forwards,czBlink 0.12s ease 0.76s}
-#cz-boot .cz-mouth{opacity:0;animation:czFade 0.12s ease 0.52s forwards}
-#cz-boot .cz-wire{animation:czDraw 0.22s ease-out calc(0.46s + var(--i)*0.04s) forwards}
-#cz-boot .cz-node{opacity:0;transform-box:fill-box;transform-origin:center;animation:czPop 0.16s cubic-bezier(.34,1.56,.64,1) calc(0.64s + var(--i)*0.04s) forwards}
-#cz-boot .cz-letter path[pathLength]{animation:czDraw 0.28s cubic-bezier(.65,0,.35,1) calc(0.36s + var(--i)*0.036s) forwards}
-#cz-boot .cz-tri{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:czPop 0.18s cubic-bezier(.34,1.56,.64,1) 0.7s forwards}
-#cz-boot .cz-tagline text{opacity:0;animation:czUp 0.28s ease 0.74s forwards}
-#cz-boot .cz-rule{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:czRule 0.24s ease 0.8s forwards}
-/* The page behind the loader is not painted while the logo animates (keeps its frames cheap and smooth);
-   it is shown just before the curtain lifts. */
-#cz-boot:not(.cz-show)~#root{visibility:hidden}
-@keyframes czDraw{to{stroke-dashoffset:0}}
-@keyframes czFade{to{opacity:1}}
-@keyframes czPop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
-@keyframes czBlink{50%{transform:scaleY(.1)}}
-@keyframes czUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes czRule{to{transform:scaleX(1)}}
-@keyframes czBar{from{transform:scaleX(.04)}to{transform:scaleX(.92)}}
-@keyframes czGlow{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.05)}}
-@media (prefers-reduced-motion:reduce){#cz-boot *,#cz-boot::before{animation-duration:.01ms!important;animation-delay:0s!important}#cz-boot{transition:opacity .3s}}
-`;
-
-/** Markup for the boot loader overlay (injected into index.html before #root). */
-export function bootLoaderMarkup() {
-  return `<div id="cz-boot" role="status" aria-label="Loading CENIZAS"><div class="cz-stack"><div class="cz-box">${logoSvg({ variant: 'full', id: 'czb', title: '' })}</div><div class="cz-bar"><i></i></div></div></div>`;
-}
 
 /** Concrete colours for contexts without CSS variables (favicon, static files). */
 export const DARK_COLORS = { 'cz-bg': '#080807', 'cz-a1': '#ff8a3d', 'cz-a2': '#f04e25', 'cz-r': '#f77a35', 'cz-w1': '#fdcaa3', 'cz-w2': '#ff9a5a', 'cz-w3': '#ff5a0a', 'cz-tag': '#f5f3ef' };

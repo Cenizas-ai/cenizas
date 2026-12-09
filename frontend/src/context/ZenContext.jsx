@@ -29,7 +29,7 @@ export function ZenProvider({ children }) {
     } catch { /* ignore */ }
   }, []);
 
-  useEffect(() => { api('/zen/status', { background: true }).then(setStatus).catch(() => setStatus({ enabled: true, suggestedQuestions: [] })); }, []);
+  useEffect(() => { api('/zen/status').then(setStatus).catch(() => setStatus({ enabled: true, suggestedQuestions: [] })); }, []);
   useEffect(() => { try { sessionStorage.setItem(STORE, JSON.stringify({ messages: messages.slice(-40), sessionId })); } catch { /* ignore */ } }, [messages, sessionId]);
 
   const send = useCallback(async (text) => {

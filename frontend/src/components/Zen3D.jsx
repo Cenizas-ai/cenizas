@@ -5,7 +5,7 @@ import { onSiteReady } from '../services/boot';
 import { cx } from '../utils/format';
 
 // Setting up a 3D view blocks the page for a moment (WebGL + shaders), so views are mounted only after the
-// boot loader has gone (it would freeze its animation), one at a time, when the browser is idle.
+// first page has painted, one at a time, when the browser is idle.
 let queue = Promise.resolve();
 const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 600 }) : setTimeout(r, 60)));
 const siteReady = new Promise((r) => { onSiteReady(r); });
@@ -53,7 +53,6 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
     if (!near || settings?.zenImageUrl) return undefined;
     if (!touch3d && !hasMouse()) { setStatus('fallback'); return undefined; }
     let view; let io; let cancelled = false;
-    // The boot loader does not wait for Zen: the page shows at once and he fades in when drawn.
     setStatus('loading');
     inTurn(async () => {
       try {
