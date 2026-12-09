@@ -24,7 +24,7 @@ export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
  * fetch wrapper: JSON in/out, auth header for /admin + /auth, normalised errors.
  * body may be a plain object (sent as JSON) or FormData.
  */
-export async function api(path, { method = 'GET', body, params, signal, auth } = {}) {
+export async function api(path, { method = 'GET', body, params, signal, auth, background = false } = {}) {
   let url = `${BASE}/api${path}`;
   if (params) {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''));
@@ -41,7 +41,8 @@ export async function api(path, { method = 'GET', body, params, signal, auth } =
 
   let res;
   let data;
-  trackRequest(1); // the boot loader waits for the first page's data
+  const track = !background; // background calls (nothing on screen depends on them) don't hold the boot loader
+  if (track) trackRequest(1); // the boot loader waits for the first page's data
   try {
     try {
       res = await fetch(url, { method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body), signal });
@@ -52,7 +53,7 @@ export async function api(path, { method = 'GET', body, params, signal, auth } =
     const type = res.headers.get('content-type') || '';
     data = type.includes('application/json') ? await res.json().catch(() => ({})) : res;
   } finally {
-    trackRequest(-1);
+    if (track) trackRequest(-1);
   }
   if (!res.ok) {
     if (res.status === 401 && token && onUnauthorized) onUnauthorized();
