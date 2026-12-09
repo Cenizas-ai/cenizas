@@ -16,7 +16,15 @@ function inTurn(job) {
 }
 
 // Still images rendered from the same 3D model, for devices without WebGL.
-const POSTERS = { full: '/zen/zen-3d-full.webp', body: '/zen/zen-3d-body.webp', head: '/zen/zen-head.webp' };
+// 'body' is rendered extra wide with the same camera, so object-cover lines it up with the live view at any width.
+const POSTERS = {
+  full: { src: '/zen/zen-3d-full.webp', fit: 'object-contain' },
+  body: { src: '/zen/zen-3d-wide.webp', fit: 'object-cover' },
+  head: { src: '/zen/zen-head.webp', fit: 'object-contain' },
+};
+// Phones and tablets get the still (rendered from the same model): live WebGL there costs a lot of CPU and
+// battery, and drag-to-turn is a mouse feature anyway. Pass touch3d to keep the live model on touch screens.
+const hasMouse = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /**
  * Zen in 3D (public/zen/zen.glb). Drag to turn him; he sways, floats and glances at the pointer.
@@ -25,7 +33,7 @@ const POSTERS = { full: '/zen/zen-3d-full.webp', body: '/zen/zen-3d-body.webp', 
  *  focus – 'full' (whole figure, wings spread) | 'body' (taller crop, wings run off the sides) | 'head'
  *  zoom, lift – fine-tune the framing (see engine.js)
  */
-export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, interactive = true, poster = true, title = 'Zen, the CENIZAS AI assistant' }) {
+export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, interactive = true, poster = true, touch3d = false, title = 'Zen, the CENIZAS AI assistant' }) {
   const { settings } = useSite();
   const reduce = useReducedMotion();
   const host = useRef(null);
@@ -43,6 +51,7 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
 
   useEffect(() => {
     if (!near || settings?.zenImageUrl) return undefined;
+    if (!touch3d && !hasMouse()) { setStatus('fallback'); return undefined; }
     let view; let io; let cancelled = false;
     // The boot loader does not wait for Zen: the page shows at once and he fades in when drawn.
     setStatus('loading');
@@ -64,7 +73,7 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
       }
     });
     return () => { cancelled = true; io?.disconnect(); view?.dispose(); };
-  }, [near, focus, zoom, lift, interactive, reduce, settings?.zenImageUrl]);
+  }, [near, focus, zoom, lift, interactive, reduce, touch3d, settings?.zenImageUrl]);
 
   if (settings?.zenImageUrl) {
     return <img src={settings.zenImageUrl} alt={title} className={cx('h-full w-full object-contain', className)} />;
@@ -75,8 +84,14 @@ export default function Zen3D({ className, focus = 'full', zoom = 1, lift = 0, i
         ref={host}
         className={cx('absolute inset-0 transition-[opacity,transform] duration-1000 ease-out', status === 'ready' ? 'scale-100 opacity-100' : 'scale-[.97] opacity-0')}
       />
-      {status === 'fallback' && poster && (
-        <img src={POSTERS[focus] || POSTERS.full} alt="" aria-hidden="true" decoding="async" draggable="false" className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain" />
+      {poster && (
+        // Shown at once (fast first paint), and stays as the still on touch screens / without WebGL;
+        // fades out when the live model is drawn.
+        <img
+          src={(POSTERS[focus] || POSTERS.full).src}
+          alt="" aria-hidden="true" decoding="async" draggable="false"
+          className={cx('pointer-events-none absolute inset-0 h-full w-full select-none transition-opacity duration-700', (POSTERS[focus] || POSTERS.full).fit, status === 'ready' ? 'opacity-0' : 'opacity-100')}
+        />
       )}
     </div>
   );

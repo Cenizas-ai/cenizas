@@ -19,18 +19,18 @@ export default function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="relative overflow-hidden border-t border-line bg-bg2">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-brand/10 blur-[120px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.1),transparent)] scale-125" aria-hidden="true" />
       <div className="container-x relative grid gap-12 py-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Link to="/" aria-label="CENIZAS — home" className="inline-block [--cz-bg:var(--bg2)]"><BrandMark variant="full" className="block w-[17.5rem] max-w-full [&_svg]:h-auto [&_svg]:w-full" /></Link>
+          <Link to="/" aria-label="CENIZAS home — Empowering ideas. Building futures." className="inline-block [--cz-bg:var(--bg2)]"><BrandMark variant="full" className="block w-[17.5rem] max-w-full [&_svg]:h-auto [&_svg]:w-full" /></Link>
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
             {settings?.legalName || 'CENIZAS AI Technology Pvt. Ltd.'} — intelligent software, SaaS platforms and AI solutions that help businesses grow, innovate and operate smarter.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             {c.phone && <li><a href={telHref(c.phone)} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Phone className="h-4 w-4 text-brand" /> {c.phone}</a></li>}
-            {c.generalEmail && <li><a href={`mailto:${c.generalEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted/70">General</span> {c.generalEmail}</span></a></li>}
-            {c.contactEmail && <li><a href={`mailto:${c.contactEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted/70">Contact</span> {c.contactEmail}</span></a></li>}
-            {c.supportEmail && <li><a href={`mailto:${c.supportEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted/70">Support</span> {c.supportEmail}</span></a></li>}
+            {c.generalEmail && <li><a href={`mailto:${c.generalEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted">General</span> {c.generalEmail}</span></a></li>}
+            {c.contactEmail && <li><a href={`mailto:${c.contactEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted">Contact</span> {c.contactEmail}</span></a></li>}
+            {c.supportEmail && <li><a href={`mailto:${c.supportEmail}`} className="inline-flex items-center gap-3 text-muted transition hover:text-ink"><Mail className="h-4 w-4 text-brand" /> <span><span className="text-xs uppercase tracking-wider text-muted">Support</span> {c.supportEmail}</span></a></li>}
             {c.address && <li className="flex items-start gap-3 text-muted"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> <span className="whitespace-pre-line">{c.address}</span></li>}
           </ul>
           <SocialLinks social={settings?.social} className="mt-8" />

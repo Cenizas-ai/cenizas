@@ -66,6 +66,7 @@ export function runBootLoader() {
 
   const reveal = () => {
     finishBar();
+    boot.classList.add('cz-show'); // paint the page under the loader while the bar completes
     setTimeout(() => requestAnimationFrame(() => {
       boot.classList.add('cz-out');
       ready = true;

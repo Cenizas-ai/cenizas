@@ -135,6 +135,9 @@ export const BOOT_CSS = `
 #cz-boot .cz-tri{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:czPop 0.18s cubic-bezier(.34,1.56,.64,1) 0.7s forwards}
 #cz-boot .cz-tagline text{opacity:0;animation:czUp 0.28s ease 0.74s forwards}
 #cz-boot .cz-rule{transform-box:fill-box;transform-origin:center;transform:scaleX(0);animation:czRule 0.24s ease 0.8s forwards}
+/* The page behind the loader is not painted while the logo animates (keeps its frames cheap and smooth);
+   it is shown just before the curtain lifts. */
+#cz-boot:not(.cz-show)~#root{visibility:hidden}
 @keyframes czDraw{to{stroke-dashoffset:0}}
 @keyframes czFade{to{opacity:1}}
 @keyframes czPop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}

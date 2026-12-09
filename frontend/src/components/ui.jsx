@@ -114,7 +114,7 @@ export function Img({ src, alt = '', className, fallbackLabel, ...rest }) {
     return (
       <div className={cx('relative grid place-items-center overflow-hidden bg-gradient-to-br from-card2 via-card to-bg2', className)} role={alt ? 'img' : undefined} aria-label={alt || undefined}>
         <div className="absolute inset-0 bg-grid opacity-60" />
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand/20 blur-3xl" />
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.2),transparent)] scale-125" />
         {fallbackLabel && <span className="relative font-display text-2xl font-semibold tracking-tight text-ink/80">{fallbackLabel}</span>}
       </div>
     );

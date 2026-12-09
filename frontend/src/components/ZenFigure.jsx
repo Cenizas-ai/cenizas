@@ -21,9 +21,9 @@ export default function ZenFigure({ className, spread = 0.45, zoom = 1, lift = 0
     <div className={cx('pointer-events-none absolute inset-0', className)}>
       {glow && (
         <>
-          <div className="absolute left-1/2 top-[24%] aspect-square w-[85%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,170,90,.5),rgba(255,106,0,.16)_55%,transparent)] blur-xl" />
+          <div className="absolute left-1/2 top-[24%] aspect-square w-[85%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,170,90,.5),rgba(255,106,0,.16)_55%,transparent)]" />
           <div className="absolute left-1/2 top-[20%] aspect-square w-[46%] -translate-x-1/2 rounded-full border border-white/15 motion-safe:animate-[spin_30s_linear_infinite] [border-style:dashed]" />
-          <div className="absolute bottom-[3%] left-1/2 h-[4%] w-[46%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-md" />
+          <div className="absolute bottom-[3%] left-1/2 h-[4%] w-[46%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(0,0,0,.5),transparent)]" />
         </>
       )}
       <div className="pointer-events-auto absolute inset-y-0 left-1/2 -translate-x-1/2" style={{ width: `${width * 100}%`, WebkitMaskImage: mask, maskImage: mask }}>

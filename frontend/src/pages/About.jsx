@@ -95,7 +95,7 @@ export default function About() {
         <div className="container-x grid gap-6 md:grid-cols-2">
           {[{ icon: Compass, label: 'Our Mission', text: company?.mission }, { icon: Eye, label: 'Our Vision', text: company?.vision }].filter((x) => x.text).map(({ icon: I, label, text }, i) => (
             <Reveal key={label} delay={i * 0.1} className="card card-glow relative overflow-hidden p-10 sm:p-12">
-              <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-brand/10 blur-3xl" />
+              <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.1),transparent)] scale-125" />
               <I className="h-8 w-8 text-brand" aria-hidden="true" />
               <h2 className="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-muted">{label}</h2>
               <p className="mt-4 font-display text-2xl leading-snug text-ink sm:text-3xl">{text}</p>

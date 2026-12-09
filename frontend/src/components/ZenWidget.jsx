@@ -38,7 +38,7 @@ export default function ZenWidget() {
             className="fixed inset-x-3 bottom-3 top-16 z-[70] flex origin-bottom-right flex-col overflow-hidden rounded-3xl border border-line bg-card shadow-soft sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(640px,calc(100vh-8rem))] sm:w-[400px]"
           >
             <header className="relative flex items-center gap-3 overflow-hidden border-b border-line px-4 py-3">
-              <div className="absolute -left-10 -top-16 h-32 w-32 rounded-full bg-brand/30 blur-3xl" />
+              <div className="absolute -left-10 -top-16 h-32 w-32 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.3),transparent)] scale-125" />
               <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-full border border-brand/40 bg-bg2">
                 <ZenCharacter className="h-11 w-11" title="Zen" />
               </span>

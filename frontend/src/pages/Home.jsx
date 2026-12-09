@@ -65,7 +65,8 @@ function HeroVisual({ sx, sy }) {
       <div className="absolute inset-[18%] rounded-full border border-dashed border-white/10 motion-safe:animate-[spin_50s_linear_infinite]" />
 
       <motion.div style={l1} className="absolute inset-x-[2%] bottom-0 top-[2%]">
-        <motion.div {...pop(0.5)} className="h-full w-full">
+        {/* Fade only: scaling this wrapper made Chrome report a large layout shift for Zen when it ended */}
+        <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9, delay: 0.3 }} className="h-full w-full">
           <ZenFigure spread={1} zoom={1.05} />
         </motion.div>
       </motion.div>
@@ -151,12 +152,12 @@ function StatsStrip() {
       <div className="container-x">
         <Reveal y={50} className="grid overflow-hidden rounded-[2rem] border border-line bg-card shadow-soft lg:grid-cols-12">
           <div className="dark relative isolate overflow-hidden bg-[#0d0b09] p-8 text-ink sm:p-10 lg:col-span-5">
-            <div className="absolute -bottom-24 -right-16 -z-10 h-64 w-64 rounded-full bg-brand/30 blur-[90px]" />
+            <div className="absolute -bottom-24 -right-16 -z-10 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.3),transparent)] scale-125" />
             <div className="absolute inset-0 -z-10 bg-grid opacity-40 [mask-image:linear-gradient(to_left,black,transparent)]" />
             <h2 className="h-display text-3xl sm:text-[2.2rem]">One partner for software, AI &amp; automation.</h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">From the first idea to launch and ongoing support, we design, build and run technology around how your business really works.</p>
             <div className="mt-8 flex items-center gap-4">
-              <Button to="/about" variant="secondary" size="sm" icon>Learn more</Button>
+              <Button to="/about" variant="secondary" size="sm" icon>About CENIZAS</Button>
               <div className="ml-auto hidden gap-2 sm:flex">
                 {[Code2, BrainCircuit, Workflow, Cloud].map((I, i) => (
                   <motion.span key={i} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-brand2" whileHover={{ y: -4, rotate: -6 }}><I className="h-4 w-4" /></motion.span>
@@ -223,7 +224,7 @@ function Intro() {
           </Parallax>
           <Parallax offset={50} className="absolute bottom-0 left-0 top-40 w-[47%]">
             <Reveal className="dark relative h-full overflow-hidden rounded-[2rem] border border-line bg-[#0d0b09] p-3">
-              <div className="absolute -left-10 bottom-0 h-48 w-48 rounded-full bg-brand/30 blur-3xl" />
+              <div className="absolute -left-10 bottom-0 h-48 w-48 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.3),transparent)] scale-125" />
               <CodeMock className="relative h-full" />
             </Reveal>
           </Parallax>
@@ -286,13 +287,12 @@ function ServicesShowcase() {
         {loading && !items.length && <div className="mt-16 grid gap-4 lg:grid-cols-2"><CardSkeletons count={2} className="h-96" /></div>}
         {items.length > 0 && (
           <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:gap-10">
-            <ul className="space-y-2 lg:col-span-5" role="tablist" aria-label="Services">
+            <ul className="space-y-2 lg:col-span-5" aria-label="Services">
               {items.map((it, i) => (
                 <Reveal as="li" key={it._id} delay={i * 0.05}>
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={i === active}
+                    aria-pressed={i === active}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onClick={() => setActive(i)}
@@ -308,7 +308,7 @@ function ServicesShowcase() {
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35 }} className="overflow-hidden lg:hidden">
                         <div className="px-5 pb-2 pt-4">
                           <p className="text-[15px] leading-relaxed text-muted">{it.shortDescription}</p>
-                          <Link to={`/services/${it.slug}`} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand2">Learn more <ArrowRight className="h-4 w-4" /></Link>
+                          <Link to={`/services/${it.slug}`} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-brand2">Learn more<span className="sr-only"> about {it.title}</span> <ArrowRight className="h-4 w-4" /></Link>
                         </div>
                       </motion.div>
                     )}
@@ -320,7 +320,7 @@ function ServicesShowcase() {
             <div className="relative hidden min-h-[30rem] lg:col-span-7 lg:block" role="tabpanel">
               <div className="dark absolute inset-0 overflow-hidden rounded-[2rem] border border-line bg-[#0d0b09]">
                 <div className="absolute inset-0 bg-grid opacity-50" />
-                <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-brand/35 blur-[100px]" />
+                <div className="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.35),transparent)] scale-125" />
                 <AnimatePresence mode="wait">
                   {s?.image ? (
                     <motion.img key={s._id} src={s.image} alt="" className="absolute inset-0 h-full w-full object-cover" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} />
@@ -354,7 +354,7 @@ function ServicesShowcase() {
                       </ul>
                     )}
                     <Link to={`/services/${s.slug}`} className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand">
-                      Learn more <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                      Learn more<span className="sr-only"> about {s.title}</span> <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                     </Link>
                   </motion.div>
                 )}
@@ -374,7 +374,7 @@ function Products() {
   const items = data?.items || [];
   return (
     <Section>
-      <div className="pointer-events-none absolute left-0 top-1/3 h-96 w-96 rounded-full bg-brand/10 blur-[120px]" aria-hidden="true" />
+      <div className="pointer-events-none absolute left-0 top-1/3 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.1),transparent)] scale-125" aria-hidden="true" />
       <div className="container-x relative">
         <HeaderRow eyebrow="Featured products" title="SaaS platforms we build, own and run." mark={['own']}>
           <p>Purpose-built products from CENIZAS that help businesses digitise operations and scale with confidence.</p>
@@ -413,7 +413,7 @@ function WhyChoose() {
       <div className="container-x">
         <div className="dark relative isolate overflow-hidden rounded-[2.5rem] border border-line bg-[#0d0b09] px-5 py-16 text-ink sm:px-10 lg:px-14 lg:py-20">
           <div className="absolute inset-0 -z-10 bg-grid opacity-30" />
-          <div className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-brand/20 blur-[120px]" />
+          <div className="absolute -left-32 top-0 -z-10 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.2),transparent)] scale-125" />
           <HeaderRow eyebrow="Why choose CENIZAS" title="Beyond technology. We build possibilities." mark={['possibilities']}>
             <p>We believe technology should solve real problems, simplify complex operations, and create opportunities for growth.</p>
             <div className="mt-6 flex flex-wrap gap-3"><Button to="/about" size="sm" icon>About us</Button><Button to="/book-a-demo" size="sm" variant="secondary">Book a demo</Button></div>

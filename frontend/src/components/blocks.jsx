@@ -83,7 +83,7 @@ export function ServiceCard({ service, index = 0 }) {
   return (
     <Reveal delay={(index % 3) * 0.08} className="h-full">
       <Link to={`/services/${service.slug}`} className="card card-glow group relative flex h-full flex-col overflow-hidden p-8 transition duration-500 hover:-translate-y-1.5 hover:bg-card2">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand/0 blur-3xl transition duration-700 group-hover:bg-brand/20" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 scale-125 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,.2),transparent)] opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
         {service.image && (
           <div className="relative -mx-8 -mt-8 mb-8 aspect-[16/10] overflow-hidden border-b border-line bg-[#0d0b09]">
             <Img src={service.image} alt={service.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
@@ -116,7 +116,7 @@ export function ProductCard({ product, index = 0 }) {
           ) : (
             <div className="dark relative h-full overflow-hidden bg-[#0d0b09]">
               <div className="absolute inset-0 bg-grid opacity-50" />
-              <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full blur-3xl transition duration-700 group-hover:scale-125" style={{ background: `${product.accentColor || '#FF6A00'}66` }} />
+              <div className="absolute -right-10 -top-10 h-56 w-56 scale-125 rounded-full transition duration-700 group-hover:scale-150" style={{ background: `radial-gradient(closest-side, ${product.accentColor || '#FF6A00'}66, transparent)` }} />
               <DashboardMock accent={product.accentColor || '#FF6A00'} className="absolute -bottom-10 left-[14%] w-[86%] rotate-[-3deg] transition duration-700 group-hover:-translate-y-2 group-hover:rotate-0" />
               <span className="glass absolute left-5 top-5 rounded-xl px-3.5 py-2 font-display text-lg font-bold tracking-tight text-ink">
                 {product.logo ? <img src={product.logo} alt={`${product.name} logo`} className="max-h-7 w-auto" /> : product.name}

@@ -43,8 +43,8 @@ export default function CookieConsent() {
           transition={{ type: 'spring', stiffness: 260, damping: 26 }}
           className="fixed inset-x-3 bottom-3 z-[60] sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[25rem]"
         >
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-card/95 p-6 shadow-soft backdrop-blur-xl">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-brand/20 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-6 shadow-soft">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgba(255,106,0,0.2),transparent)] scale-125" />
             {current && (
               <button type="button" onClick={() => setOpen(false)} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full text-muted hover:text-ink" aria-label="Close"><X className="h-4 w-4" /></button>
             )}

@@ -29,7 +29,7 @@ export default function MeetZen() {
             <div className="pointer-events-none absolute left-1/2 top-[30%] -z-10 aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand/25 motion-safe:animate-[spin_40s_linear_infinite] [border-style:dashed]" />
             {/* Zen in 3D: drag to turn him */}
             <div className="-mx-[30%] h-[52vh] max-h-[640px] min-h-[300px] sm:-mx-[6%] lg:mx-0">
-              <Zen3D focus="full" />
+              <Zen3D focus="full" touch3d />
             </div>
           </div>
           <motion.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }} className="relative mx-auto -mt-4 max-w-3xl text-center sm:-mt-10">
