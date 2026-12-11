@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Briefcase, Clock, FileUp, MapPin } from 'lucide-react';
 import { CTASection, PageHero, Steps } from '../components/blocks';
-import { Field, FormAlert, FormSuccess, Honeypot, useForm } from '../components/forms';
+import { Field, FormAlert, FormSuccess, Honeypot, useForm, validateFields } from '../components/forms';
 import { Badge, Button, EmptyState, ErrorState, Icon, Reveal, Section, SectionHeading, Skeleton } from '../components/ui';
 import { useSite } from '../context/SiteContext';
 import { useFetch } from '../hooks/useFetch';
@@ -43,7 +43,7 @@ export function ApplicationForm({ jobs = [], defaultJob }) {
       noValidate
       className="relative grid gap-5 sm:grid-cols-2"
       onSubmit={(e) => {
-        if (!f.values.resume) { e.preventDefault(); f.setErrors((x) => ({ ...x, resume: 'Please attach your resume' })); f.setStatus({ state: 'error', message: 'Please correct the highlighted fields.' }); return; }
+        if (!f.values.resume) { e.preventDefault(); f.setErrors({ ...validateFields(f.values, RULES), resume: 'Please attach your resume' }); f.setStatus({ state: 'error', message: 'Please correct the highlighted fields.' }); return; }
         f.submit(async (v) => {
           const fd = new FormData();
           const job = jobs.find((j) => j.title === v.position);

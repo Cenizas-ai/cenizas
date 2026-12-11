@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { CircleCheck, AlertTriangle } from 'lucide-react';
 import { cx } from '../utils/format';
+import { emailError, phoneError } from '../utils/contact';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_RE = /^[+()\-\s\d]{7,20}$/;
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 
 /** rules: { field: { required, email, phone, url, min, max, label } } — mirrors backend validation. */
@@ -13,8 +12,8 @@ export function validateFields(values, rules) {
     const v = String(values[k] ?? '').trim();
     const label = r.label || k;
     if (!v) { if (r.required) errors[k] = `${label} is required`; continue; }
-    if (r.email && !EMAIL_RE.test(v)) errors[k] = 'Enter a valid email address';
-    else if (r.phone && !PHONE_RE.test(v)) errors[k] = 'Enter a valid phone number';
+    const bad = (r.email && emailError(v)) || (r.phone && phoneError(v));
+    if (bad) errors[k] = bad;
     else if (r.url && !URL_RE.test(v)) errors[k] = 'Enter a valid URL starting with http(s)://';
     else if (r.min && v.length < r.min) errors[k] = `${label} must be at least ${r.min} characters`;
     else if (r.max && v.length > r.max) errors[k] = `${label} must be under ${r.max} characters`;
@@ -31,7 +30,17 @@ export function useForm(initial, rules) {
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((e) => (e[name] ? { ...e, [name]: undefined } : e));
   }, []);
-  const bind = (name) => ({ name, value: values[name] ?? '', onChange: (e) => set(name, e.target.value), error: errors[name] });
+  // Email and phone are checked as soon as the visitor leaves the field; an empty field waits for submit.
+  const check = (name) => {
+    if (!String(values[name] ?? '').trim()) return;
+    const error = validateFields(values, { [name]: rules[name] })[name];
+    setErrors((e) => ({ ...e, [name]: error }));
+  };
+  const bind = (name) => ({
+    name, value: values[name] ?? '', onChange: (e) => set(name, e.target.value), error: errors[name],
+    ...(rules[name]?.email && { maxLength: 160, inputMode: 'email', onBlur: () => check(name) }),
+    ...(rules[name]?.phone && { maxLength: 20, inputMode: 'tel', onBlur: () => check(name) }),
+  });
 
   const submit = (fn) => async (e) => {
     e?.preventDefault();

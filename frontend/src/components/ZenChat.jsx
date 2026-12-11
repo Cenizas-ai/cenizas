@@ -5,6 +5,7 @@ import { useZen } from '../context/ZenContext';
 import { renderMarkdown } from '../utils/markdown';
 import ZenCharacter from './ZenCharacter';
 import { cx } from '../utils/format';
+import { emailError, phoneError } from '../utils/contact';
 
 const DEFAULT_SUGGESTIONS = ['What is CENIZAS?', 'What services do you provide?', 'Tell me about CENIVA.', 'What is REP-STACK?', 'How can I book a meeting?'];
 
@@ -39,20 +40,21 @@ function IntroCard({ onDone }) {
   const submit = (e) => {
     e.preventDefault();
     if (!f.name.trim()) return setErr('Please tell us your name, or skip.');
-    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErr('Please check your email address.');
+    const bad = (f.email.trim() && emailError(f.email)) || (f.phone.trim() && phoneError(f.phone));
+    if (bad) return setErr(bad);
     onDone({ name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim() });
     return undefined;
   };
   return (
-    <form onSubmit={submit} className="ml-10 rounded-2xl border border-line bg-bg2 p-4">
+    <form noValidate onSubmit={submit} className="ml-10 rounded-2xl border border-line bg-bg2 p-4">
       <p className="text-sm font-medium">Before we start, may I know who I'm talking to?</p>
       <p className="mt-0.5 text-xs text-muted">Optional. Our team uses this only to follow up on your questions.</p>
       <div className="mt-3 grid gap-2">
         <input aria-label="Your name" placeholder="Your name *" value={f.name} onChange={set('name')} maxLength={100} className="field h-10 py-0" autoComplete="name" />
-        <input aria-label="Email" type="email" placeholder="Email" value={f.email} onChange={set('email')} maxLength={200} className="field h-10 py-0" autoComplete="email" />
-        <input aria-label="Phone" type="tel" placeholder="Phone (optional)" value={f.phone} onChange={set('phone')} maxLength={40} className="field h-10 py-0" autoComplete="tel" />
+        <input aria-label="Email" type="email" placeholder="Email" value={f.email} onChange={set('email')} maxLength={160} className="field h-10 py-0" autoComplete="email" />
+        <input aria-label="Phone" type="tel" placeholder="Phone (optional)" value={f.phone} onChange={set('phone')} maxLength={20} className="field h-10 py-0" autoComplete="tel" />
       </div>
-      {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
+      {err && <p role="alert" className="mt-2 text-xs text-red-400">{err}</p>}
       <div className="mt-3 flex items-center gap-2">
         <button type="submit" className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-xs font-semibold text-white transition hover:bg-brand2">Start chatting</button>
         <button type="button" onClick={() => onDone({ skipped: true })} className="h-9 rounded-full px-3 text-xs text-muted hover:text-ink">Skip</button>

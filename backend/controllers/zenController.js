@@ -6,7 +6,7 @@ import { getSettings } from '../services/settings.js';
 import ZenConversation from '../models/ZenConversation.js';
 import Visitor from '../models/Visitor.js';
 import { env } from '../config/env.js';
-import { attachContact, cleanEmail, parseUA, str, validId } from '../services/visitors.js';
+import { attachContact, cleanEmail, cleanPhone, parseUA, str, validId } from '../services/visitors.js';
 
 const MAX_MESSAGE = 800;
 
@@ -58,7 +58,7 @@ async function storeTurn(req, sessionId, message, result) {
   const contact = req.body.contact && typeof req.body.contact === 'object' ? req.body.contact : {};
   const name = str(contact.name, 100);
   const email = cleanEmail(contact.email);
-  const phone = str(contact.phone, 40);
+  const phone = cleanPhone(contact.phone);
   if (!visitorId && !name && !email) return;
   const { device, browser } = parseUA(req.get('user-agent'));
   const now = new Date();

@@ -13,6 +13,7 @@ import { getSettings, getProfile } from '../services/settings.js';
 import { assertSlotAvailable } from '../services/booking.js';
 import { storePublic, removeStored, kindOf, privateFile } from '../services/storage.js';
 import { sendMail, layout } from '../services/email.js';
+import { emailError, phoneError } from '../utils/contact.js';
 
 // ---------------- Dashboard ----------------
 export const dashboard = asyncHandler(async (_req, res) => {
@@ -181,6 +182,11 @@ const strip = (body) => { const b = { ...body }; delete b._id; delete b.createdA
 
 export const getSettingsAdmin = asyncHandler(async (_req, res) => res.json(await getSettings()));
 export const updateSettings = asyncHandler(async (req, res) => {
+  const c = req.body?.contact || {};
+  for (const [key, label, check] of [['phone', 'Phone', phoneError], ['generalEmail', 'General email', emailError], ['contactEmail', 'Contact email', emailError], ['supportEmail', 'Support email', emailError]]) {
+    const problem = String(c[key] ?? '').trim() && check(c[key]);
+    if (problem) throw ApiError.badRequest(`${label}: ${problem}`);
+  }
   await getSettings();
   const doc = await WebsiteSettings.findOneAndUpdate({}, strip(req.body), { new: true, runValidators: true });
   res.json(doc);
